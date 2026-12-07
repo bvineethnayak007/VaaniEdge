@@ -1,0 +1,10 @@
+venv/
+__pycache__/
+*.pyc
+models/*.pt
+storage/*.db
+storage/*.wav
+storage/tts_samples/
+api/*.db
+*.wav
+.DS_Store

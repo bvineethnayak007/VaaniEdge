@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VaaniEdge (ep2) | Offline Multilingual Voice Form Studio</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #070b14; --surface: rgba(15, 23, 42, 0.78); --elev: rgba(30, 41, 59, 0.6);
+      --border: rgba(148, 163, 184, 0.16); --glow: rgba(56, 189, 248, 0.45);
+      --text: #f8fafc; --muted: #94a3b8; --primary: #38bdf8;
+      --grad: linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%);
+      --emerald: #10b981; --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, sans-serif; color: var(--text); min-height: 100vh; padding: 24px;
+      background: radial-gradient(at 15% 10%, rgba(14,165,233,0.15), transparent 50%),
+                  radial-gradient(at 85% 15%, rgba(99,102,241,0.15), transparent 50%), var(--bg);
+    }
+    .container { max-width: 1240px; margin: 0 auto; }
+    .topbar, .card, .step-node { background: var(--surface); backdrop-filter: blur(16px); border: 1px solid var(--border); }
+    .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 24px; border-radius: 16px; margin-bottom: 18px; }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .logo-orb { width: 42px; height: 42px; border-radius: 12px; background: var(--grad); display: grid; place-items: center; font-weight: 700; box-shadow: 0 0 22px rgba(56,189,248,0.4); }
+    .brand h1 { font-size: 19px; font-weight: 700; }
+    .brand p { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+    .pills { display: flex; flex-wrap: wrap; gap: 10px; }
+    .pill { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; padding: 6px 12px; border-radius: 99px; background: var(--elev); border: 1px solid var(--border); display: flex; align-items: center; gap: 6px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
+    .dot.off { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+    .pipeline { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+    .step-node { border-radius: 12px; padding: 12px 14px; display: flex; align-items: center; gap: 10px; }
+    .step-node.active { border-color: var(--glow); box-shadow: 0 0 18px rgba(56,189,248,0.15); }
+    .step-num { width: 24px; height: 24px; border-radius: 6px; background: rgba(56,189,248,0.15); color: var(--primary); font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600; display: grid; place-items: center; }
+    .step-node.active .step-num { background: var(--grad); color: #fff; }
+    .step-info span { display: block; font-size: 12.5px; font-weight: 600; }
+    .step-info small { font-size: 11px; color: var(--muted); }
+    .bento { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 20px; }
+    @media (max-width: 920px) { .bento, .pipeline { grid-template-columns: 1fr; } }
+    .card { border-radius: 18px; padding: 22px; box-shadow: 0 12px 32px rgba(0,0,0,0.35); }
+    .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .tag { font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 3px 8px; border-radius: 6px; background: rgba(99,102,241,0.18); color: #a5b4fc; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .chip { padding: 7px 13px; border-radius: 10px; font-size: 12.5px; font-weight: 500; background: var(--elev); border: 1px solid var(--border); color: var(--muted); cursor: pointer; }
+    .chip.selected { background: rgba(14,165,233,0.18); border-color: var(--primary); color: #fff; }
+    textarea { width: 100%; background: rgba(9,13,24,0.88); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 14px; font-family: inherit; font-size: 14.5px; line-height: 1.5; }
+    .btn-row { display: flex; gap: 10px; margin-top: 12px; }
+    button { flex: 1; padding: 11px 16px; border-radius: 11px; border: none; font-family: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; color: #fff; }
+    .btn-pri { background: var(--grad); box-shadow: 0 4px 18px rgba(14,165,233,0.35); }
+    .btn-em { background: linear-gradient(135deg, #059669, #10b981); }
+    .btn-am { background: rgba(245,158,11,0.16); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35); }
+    .t-box { margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: rgba(9,13,24,0.75); border-left: 3px solid var(--primary); font-size: 13px; }
+    .f-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 14px; }
+    .f-card { background: var(--elev); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .f-lbl { font-size: 11px; text-transform: uppercase; color: var(--muted); }
+    .f-val { font-size: 16px; font-weight: 700; margin: 4px 0 8px; }
+    .track { height: 5px; border-radius: 99px; background: rgba(255,255,255,0.08); overflow: hidden; }
+    .fill { height: 100%; background: var(--emerald); }
+    .audio-box { margin-top: 14px; padding: 12px; border-radius: 12px; background: rgba(14,165,233,0.08); border: 1px solid rgba(56,189,248,0.25); display: none; align-items: center; gap: 12px; }
+    .bars { display: flex; align-items: center; gap: 3px; height: 22px; }
+    .bar { width: 3px; height: 8px; background: var(--primary); border-radius: 2px; }
+    .playing .bar { animation: eq 0.6s infinite ease-in-out alternate; }
+    @keyframes eq { from { height: 5px; } to { height: 22px; } }
+    .q-ban { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-radius: 12px; background: rgba(9,13,24,0.8); border: 1px solid var(--border); margin-bottom: 12px; }
+    .q-cnt { font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 700; color: var(--primary); }
+    .logs { margin-top: 12px; padding: 12px; border-radius: 10px; background: #04070e; border: 1px solid var(--border); font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: #38bdf8; max-height: 105px; overflow-y: auto; }
+    .db-list { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; max-height: 280px; overflow-y: auto; }
+    .db-item { padding: 12px; border-radius: 12px; background: var(--elev); border: 1px solid var(--border); font-size: 12.5px; }
+    .badge-ok { color: var(--emerald); background: rgba(16,185,129,0.14); padding: 2px 8px; border-radius: 99px; font-size: 11px; }
+    .badge-warn { color: var(--amber); background: rgba(245,158,11,0.14); padding: 2px 8px; border-radius: 99px; font-size: 11px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo-orb">V2</div>
+        <div>
+          <h1>VaaniEdge <span style="color:var(--primary);font-weight:500;">// ep2</span></h1>
+          <p>Offline-First Multilingual Voice Form Assistant &bull; QNNPACK INT8 Edge Runtime</p>
+        </div>
+      </div>
+      <div class="pills">
+        <div class="pill"><span class="dot" id="netDot"></span><span id="netLabel">EDGE READY</span></div>
+        <div class="pill">MODEL: <strong>447.2 MB (-51%)</strong></div>
+        <div class="pill">LATENCY: <strong id="latMetric">-- ms</strong></div>
+        <div class="pill">RSS RAM: <strong id="ramMetric">-- MB</strong></div>
+      </div>
+    </div>
+    <div class="pipeline">
+      <div class="step-node active" id="st1"><div class="step-num">01</div><div class="step-info"><span>Regional Input</span><small>5 Indic Languages</small></div></div>
+      <div class="step-node" id="st2"><div class="step-num">02</div><div class="step-info"><span>INT8 Translation</span><small>IndicTrans2-200M</small></div></div>
+      <div class="step-node" id="st3"><div class="step-num">03</div><div class="step-info"><span>Entity + PII Masking</span><small>Confidence Scoring</small></div></div>
+      <div class="step-node" id="st4"><div class="step-num">04</div><div class="step-info"><span>AES Outbox & Sync</span><small>UUIDv4 Idempotent</small></div></div>
+    </div>
+    <div class="bento">
+      <div class="card">
+        <div class="card-head"><strong>Citizen Edge Terminal</strong><span class="tag">OFFLINE CAPABLE</span></div>
+        <div class="chips">
+          <div class="chip selected" onclick="selectLang('kn', this)">Kannada &bull; ಕನ್ನಡ</div>
+          <div class="chip" onclick="selectLang('hi', this)">Hindi &bull; हिन्दी</div>
+          <div class="chip" onclick="selectLang('te', this)">Telugu &bull; తెలుగు</div>
+          <div class="chip" onclick="selectLang('ta', this)">Tamil &bull; தமிழ்</div>
+          <div class="chip" onclick="selectLang('ml', this)">Malayalam &bull; മലയാളം</div>
+        </div>
+        <textarea id="txt" rows="3"></textarea>
+        <div class="btn-row">
+  <button id="micBtn" class="btn-am" onclick="toggleMic()">Speak (Live Mic)</button>
+  <button class="btn-pri" onclick="extractFields()">Extract Text + Read-Back</button>
+</div>
+        <div class="audio-box" id="audioPanel">
+          <div class="bars" id="eqBars"><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
+          <div style="flex:1;"><div style="font-size:12px;font-weight:600;color:#bae6fd;">MMS-TTS Native Read-Back Confirmation</div><audio id="player" controls style="width:100%;height:30px;margin-top:4px;"></audio></div>
+        </div>
+        <div id="resultSection" style="display:none;">
+          <div class="t-box"><div style="font-size:11px;color:var(--primary);font-weight:600;margin-bottom:3px;">ENGLISH TRANSLATED TRANSCRIPT</div><div id="engText"></div></div>
+          <div class="f-grid" id="fieldsGrid"></div>
+          <div class="btn-row" style="margin-top:14px;"><button class="btn-em" onclick="saveOffline()">Encrypt & Queue in Local SQLite Outbox</button></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><strong>Encrypted Outbox & Bank Officer Review</strong><span class="tag">AES-256 + SQLITE WAL</span></div>
+        <div class="q-ban">
+          <div><div style="font-size:13px;font-weight:600;">Local Encrypted Outbox Queue</div><div style="font-size:11.5px;color:var(--muted);">Auto-wiped immediately upon server ACK</div></div>
+          <div class="q-cnt" id="pending">0</div>
+        </div>
+        <div class="btn-row">
+          <button class="btn-am" onclick="syncNow(true)">Simulate Offline Sync (Backoff)</button>
+          <button class="btn-pri" onclick="syncNow(false)">Sync Now (Idempotent ACK)</button>
+        </div>
+        <div class="logs" id="syncLog">[System] Outbox worker ready...</div>
+        <div style="margin-top:16px;font-size:13px;font-weight:600;">Central Bank Verified Submissions</div>
+        <div class="db-list" id="bankDb"></div>
+      </div>
+    </div>
+  </div>
+<script>
+const PRESETS = {
+  kn: "ನನ್ನ ಜಮೀನು ಎರಡೂವರೆ ಎಕರೆ ಇದೆ, ಭತ್ತ ಬೆಳೆದಿದ್ದೇನೆ, ಐವತ್ತು ಸಾವಿರ ರೂಪಾಯಿ ಸಾಲ ಬೇಕು",
+  hi: "मेरी जमीन ढाई एकड़ है और मुझे पचास हजार रुपये का फसल ऋण चाहिए, आधार 1234 5678 9012",
+  te: "నా భూమి రెండున్నర ఎకరాలు ఉంది మరియు నేను వరి పండిస్తున్నాను, సర్వే నంబర్ 42/3",
+  ta: "என் நிலம் இரண்டரை ஏக்கர் உள்ளது, எனக்கு ஐம்பதாயிரம் ரூபாய் பயிர்க் கடன் வேண்டும்",
+  ml: "എനിക്ക് രണ്ടര ഏക്കർ ഭൂമിയുണ്ട്, നെല്ലാണ് കൃഷി ചെയ്യുന്നത്"
+};
+let currentLang = "kn", latestStructured = null;
+function selectLang(lang, el) {
+  currentLang = lang;
+  document.querySelectorAll(".chip").forEach(c => c.classList.remove("selected"));
+  el.classList.add("selected");
+  document.getElementById("txt").value = PRESETS[lang];
+}
+document.getElementById("txt").value = PRESETS["kn"];
+function setStep(n) { for (let i=1;i<=4;i++) document.getElementById("st"+i).classList.toggle("active", i<=n); }
+async function extractFields() {
+  setStep(2);
+  const res = await fetch("/api/process-text", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ lang_code: currentLang, native_text: document.getElementById("txt").value }) });
+  const data = await res.json();
+  latestStructured = data.result; setStep(3);
+  document.getElementById("latMetric").textContent = data.telemetry.inference_ms + " ms";
+  document.getElementById("ramMetric").textContent = data.telemetry.rss_mb + " MB";
+  document.getElementById("resultSection").style.display = "block";
+  document.getElementById("engText").textContent = data.result.english_transcript;
+  const grid = document.getElementById("fieldsGrid"); grid.innerHTML = "";
+  for (const [k, v] of Object.entries(data.result.extracted_fields)) {
+    const pct = Math.round((data.result.field_confidence[k] || 0.9) * 100);
+    grid.innerHTML += `<div class="f-card"><div class="f-lbl">${k.replace(/_/g," ")}</div><div class="f-val">${Array.isArray(v)?v.join(", "):v}</div><div class="track"><div class="fill" style="width:${pct}%"></div></div></div>`;
+  }
+  if (data.tts_audio_url) {
+    const p = document.getElementById("player"), eq = document.getElementById("eqBars");
+    document.getElementById("audioPanel").style.display = "flex";
+    p.src = data.tts_audio_url + "?t=" + Date.now();
+    p.onplay = () => eq.classList.add("playing"); p.onpause = p.onended = () => eq.classList.remove("playing");
+    p.play().catch(() => {});
+  }
+}
+async function saveOffline() {
+  if (!latestStructured) return;
+  const res = await fetch("/api/outbox/enqueue", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ form_data: latestStructured }) });
+  const data = await res.json();
+  document.getElementById("pending").textContent = data.pending_count; setStep(4);
+  logMsg(`[Outbox] Encrypted & queued (key=${data.idempotency_key.slice(0,8)}...)`);
+}
+async function syncNow(offline) {
+  document.getElementById("netDot").classList.toggle("off", offline);
+  document.getElementById("netLabel").textContent = offline ? "OFFLINE SIMULATION" : "ONLINE SYNC";
+  logMsg(offline ? "[Sync] Network unreachable — exponential backoff retry..." : "[Sync] Sending with UUIDv4 idempotency keys...");
+  const res = await fetch("/api/outbox/sync?simulate_offline=" + offline, { method: "POST" });
+  const data = await res.json();
+  document.getElementById("pending").textContent = data.remaining_local;
+  logMsg(`[Result] synced=${data.synced}, failed=${data.failed}, remaining=${data.remaining_local}`);
+  refreshBank();
+}
+function logMsg(m) { const el = document.getElementById("syncLog"); el.innerHTML = `<div>${new Date().toLocaleTimeString()} &rsaquo; ${m}</div>` + el.innerHTML; }
+async function refreshBank() {
+  const rows = await (await fetch("/api/v1/forms")).json();
+  document.getElementById("bankDb").innerHTML = rows.map(r => {
+    const f = r.payload.extracted_fields || {};
+    const sum = Object.entries(f).map(([k,v]) => `<strong>${k}:</strong> ${Array.isArray(v)?v.join(", "):v}`).join(" &bull; ");
+    return `<div class="db-item"><div style="display:flex;justify-content:space-between;margin-bottom:5px;font-size:11px;color:var(--muted);"><span>#${r.id} [${r.source_lang.toUpperCase()}]</span>${r.needs_human_review?'<span class="badge-warn">REVIEW</span>':'<span class="badge-ok">VERIFIED</span>'}</div><div>${sum}</div></div>`;
+  }).join("") || `<div style="color:var(--muted);font-size:12px;padding:8px;">No records synced yet.</div>`;
+}
+fetch("/api/outbox/status").then(r=>r.json()).then(d=>{document.getElementById("pending").textContent=d.pending_count;document.getElementById("ramMetric").textContent=d.rss_mb+" MB";});
+refreshBank();
+
+
+let audioCtx = null, micStream = null, processor = null, pcmChunks = [], isRecording = false;
+
+function encodeWAV(samples, sampleRate) {
+  const buf = new ArrayBuffer(44 + samples.length * 2);
+  const view = new DataView(buf);
+  const writeStr = (o, s) => { for (let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); };
+  writeStr(0, "RIFF"); view.setUint32(4, 36 + samples.length * 2, true);
+  writeStr(8, "WAVE"); writeStr(12, "fmt "); view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+  view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate * 2, true);
+  view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+  writeStr(36, "data"); view.setUint32(40, samples.length * 2, true);
+  let offset = 44;
+  for (let i = 0; i < samples.length; i++, offset += 2) {
+    const s = Math.max(-1, Math.min(1, samples[i]));
+    view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+  }
+  return new Blob([view], { type: "audio/wav" });
+}
+
+async function toggleMic() {
+  const btn = document.getElementById("micBtn");
+  if (!isRecording) {
+    micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+    const src = audioCtx.createMediaStreamSource(micStream);
+    processor = audioCtx.createScriptProcessor(4096, 1, 1);
+    pcmChunks = [];
+    processor.onaudioprocess = e => { pcmChunks.push(new Float32Array(e.inputBuffer.getChannelData(0))); };
+    src.connect(processor); processor.connect(audioCtx.destination);
+    isRecording = true;
+    btn.textContent = "Stop & Process Speech";
+  } else {
+    isRecording = false;
+    processor.disconnect(); micStream.getTracks().forEach(t => t.stop());
+    const totalLen = pcmChunks.reduce((acc, c) => acc + c.length, 0);
+    const merged = new Float32Array(totalLen);
+    let pos = 0; for (const c of pcmChunks) { merged.set(c, pos); pos += c.length; }
+    const wavBlob = encodeWAV(merged, audioCtx.sampleRate);
+    await audioCtx.close();
+
+    btn.textContent = "Transcribing & Translating...";
+    const fd = new FormData();
+    fd.append("lang_code", currentLang);
+    fd.append("audio", wavBlob, "speech.wav");
+    const res = await fetch("/api/process-audio", { method: "POST", body: fd });
+    const data = await res.json();
+    document.getElementById("txt").value = data.result.native_transcript;
+    latestStructured = data.result; setStep(3);
+    document.getElementById("latMetric").textContent = data.telemetry.inference_ms + " ms";
+    document.getElementById("ramMetric").textContent = data.telemetry.rss_mb + " MB";
+    document.getElementById("resultSection").style.display = "block";
+    document.getElementById("engText").textContent = data.result.english_transcript;
+    const grid = document.getElementById("fieldsGrid"); grid.innerHTML = "";
+    for (const [k, v] of Object.entries(data.result.extracted_fields)) {
+      const pct = Math.round((data.result.field_confidence[k] || 0.9) * 100);
+      grid.innerHTML += `<div class="f-card"><div class="f-lbl">${k.replace(/_/g," ")}</div><div class="f-val">${Array.isArray(v)?v.join(", "):v}</div><div class="track"><div class="fill" style="width:${pct}%"></div></div></div>`;
+    }
+    if (data.tts_audio_url) {
+      const p = document.getElementById("player"), eq = document.getElementById("eqBars");
+      document.getElementById("audioPanel").style.display = "flex";
+      p.src = data.tts_audio_url + "?t=" + Date.now();
+      p.onplay = () => eq.classList.add("playing"); p.onpause = p.onended = () => eq.classList.remove("playing");
+      p.play().catch(() => {});
+    }
+    btn.textContent = "Speak (Live Mic)";
+  }
+}
+
+</script>
+</body>
+</html>
