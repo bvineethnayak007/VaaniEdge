@@ -1,4 +1,7 @@
-# VaaniEdge (`ep2`) — Offline Multilingual Voice Form Assistant
+# VaaniEdge  — Offline Multilingual Voice Form Assistant
+
+<img width="2906" height="1662" alt="image" src="https://github.com/user-attachments/assets/005cb771-afd0-4801-8c3f-2f58df9ef187" />
+
 
 An **offline-first, privacy-preserving voice & regional-text form filling studio** engineered for low-connectivity rural banking across **5 Indian languages** (`Kannada`, `Hindi`, `Telugu`, `Tamil`, `Malayalam`).
 
