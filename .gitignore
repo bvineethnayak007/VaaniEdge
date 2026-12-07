@@ -8,3 +8,4 @@ storage/tts_samples/
 api/*.db
 *.wav
 .DS_Store
+storage/*.db*
