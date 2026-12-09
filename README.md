@@ -6,7 +6,7 @@ An offline-first, privacy-preserving voice and regional-text form assistant for 
 
 **Stack:** Python 3.11, PyTorch (QNNPACK INT8), IndicTrans2-200M, Whisper-Small, MMS-TTS, FastAPI, SQLite (WAL), Fernet encryption
 
-> Fully offline after a one-time model download from Hugging Face.
+
 
 ---
 
